@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кругом — партнёры событий</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE pitch to an event organiser and his partners, confident and concrete
+   IDEA the organiser's real loop: partner slots by zone -> gifts as coupons -> visits -> report
+   PICTURE a route of five stations; then a live festival slot board and a partner report
+   COLOUR same as prototype: deep linden green, pale lime, tomato for actions
+   TYPE Geologica + Geologica
+   LAYOUT hero = title + route full width; then board left / partner form right; report; comparison */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#121110,#f6f2ee);--muted:light-dark(#5c5651,#ada59e);--green:light-dark(#121110,#f6f2ee);--deep:#d63a12;--lime:light-dark(#ffe3da,#2a1914);--tomato:#d63a12;--line:light-dark(#ece6e1,#2b2826);--paper:light-dark(#f6f2ee,#1c1a18);--card:light-dark(#ffffff,#1c1a18)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geologica,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:Geologica,sans-serif;font-weight:600;line-height:1.08;letter-spacing:-.03em;margin:0}
+h2{font-size:clamp(28px,3.4vw,42px);font-weight:600}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(40px,6vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:17px;color:var(--muted);max-width:60ch;margin-top:14px}
+.btn{font:600 16px/1 Geologica,sans-serif;border:0;border-radius:999px;padding:16px 24px;cursor:pointer;min-height:48px;transition:transform .12s ease,background-color .2s ease}
+.btn:active{transform:scale(.96)}
+.btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,.zone:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
+.btn-main{background:var(--tomato);color:#fff}
+.s2 .btn-main,#report .btn-main{background:var(--ink);color:var(--bg)}
+.btn-main:hover{background:color-mix(in oklab,var(--tomato),#000 12%)}
+.btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+
+/* hero + route */
+.hero{background:var(--deep);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:clamp(32px,6vw,72px)}
+.logo{font:700 24px/1 Geologica,sans-serif;letter-spacing:-.04em;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.logo .lo{width:.8em;height:.8em;margin:0 .02em;position:relative;top:.07em}
+.city{font-size:14px;border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:4px 12px}
+.nav{margin-left:auto;display:flex;gap:18px;font-size:15px}
+.nav a{text-decoration:none;opacity:1;display:inline-flex;align-items:center;min-height:44px}
+.nav a:hover{opacity:1}
+.hero h1{font-size:clamp(36px,4.8vw,64px);font-weight:600;max-width:18ch}
+.hero .lede{color:#fff}
+.route{list-style:none;margin:clamp(28px,4vw,44px) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;position:relative;counter-reset:st}
+.route::before{content:"";position:absolute;left:8%;right:8%;top:27px;height:2px;border-radius:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 8px,transparent 8px 14px)}
+.route::after{content:"";position:absolute;left:8%;right:8%;top:27px;height:2px;border-radius:2px;background:#fff;transform-origin:left;transform:scaleX(var(--p,0))}
+.route li{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.route .ic{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;position:relative;box-shadow:0 0 0 4px var(--deep);transition:background-color .3s,box-shadow .3s;background:#ffd2c4}
+.route li.lit .ic{background:#fff;box-shadow:0 0 0 4px var(--deep),0 0 0 6px #fff}
+.route li b,.route li span{transition:opacity .3s}
+.route li:not(.lit) b,.route li:not(.lit) span{opacity:.75}
+.route li.lit .ic::after{background:#121110;color:#fff}
+.route .ic svg{width:32px;height:32px}
+.route .ic::after{counter-increment:st;content:counter(st);position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:rgba(18,17,16,.55);color:#fff;font:600 11px/20px Geologica,sans-serif;text-align:center;transition:background-color .3s}
+.route b{font-size:18px;font-weight:600;line-height:1.3}
+.route li div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.route span{font-size:15px;line-height:1.45;color:#fff;max-width:24ch}
+.loop{margin-top:24px;display:flex;gap:10px;align-items:center;font-size:16px;color:#fff}
+.loop svg{width:28px;height:28px;flex:none}
+
+/* board */
+.s2{background:var(--lime)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:32px;align-items:start}
+.fest{background:var(--card);border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.fest-head{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.fest-head h3{font-size:clamp(22px,2.2vw,28px);flex:1 1 260px;letter-spacing:-.03em;overflow-wrap:anywhere}
+.chip{font:700 13px/1 Geologica,sans-serif;background:var(--ink);color:var(--bg);border-radius:6px;padding:5px 8px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:15px;color:var(--muted)}
+.facts b{color:var(--ink)}
+.zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.zone{text-align:left;font:inherit;color:inherit;border:2px solid var(--line);background:var(--paper);border-radius:18px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .2s}
+.zone:hover{border-color:var(--muted)}
+.zone[aria-pressed=true]{border-color:var(--tomato)}
+.zone .zt{display:flex;align-items:center;gap:10px}
+.zone svg{width:34px;height:34px;flex:none}
+.zone .zn{font:600 17px/1.1 Geologica,sans-serif}
+.zone .zp{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.slots{display:flex;gap:5px}
+.slots i{flex:1;height:12px;border-radius:4px;background:color-mix(in oklab,var(--ink) 12%,transparent)}
+.slots i.on{background:var(--green)}
+.slots i.new{background:var(--tomato)}
+.zone{border-radius:22px}
+.fest,.join{border-radius:32px}
+.zone small{font-size:13px;color:var(--muted)}
+.ask{margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--paper);font-size:15px}
+.ask b{display:block;margin-bottom:4px}
+.join{background:var(--card);border-radius:28px;padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:14px}
+.join label{font-weight:700;font-size:15px;display:block;margin-bottom:6px}
+.join input,.join select{width:100%;font:16px Geologica,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.msg{min-height:3em;font-size:15px;color:var(--muted)}
+.msg.ok{color:var(--green);font-weight:700}
+.msg.warn{color:var(--tomato);font-weight:700}
+.partners{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.partners li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}
+.partners li span:last-child{color:var(--muted);text-align:right}
+.partners li.new span:first-child{color:var(--tomato);font-weight:700}
+
+/* report */
+.rep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:32px}
+.coupon{position:relative;background:#121110;color:#fff;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:10px;max-width:420px;box-shadow:0 18px 40px -24px rgba(0,0,0,.5)}
+.coupon::before,.coupon::after{content:"";position:absolute;top:58%;width:28px;height:28px;border-radius:50%;background:var(--bg)}
+.coupon::before{left:-14px}
+.coupon::after{right:-14px}
+.coupon small{opacity:.85;font-size:14px}
+.coupon .ct{font:600 clamp(22px,2.6vw,28px)/1.1 Geologica,sans-serif}
+.coupon .cut{border-top:2px dashed rgba(255,255,255,.4);margin:8px 0 4px}
+.coupon .row{display:flex;align-items:center;gap:16px}
+.coupon .code{font:600 22px/1 Geologica,sans-serif;letter-spacing:.04em;background:#fff;color:#121110;border-radius:12px;padding:12px 14px;white-space:nowrap}
+.coupon svg{width:64px;height:64px;flex:none;background:#fff;border-radius:8px;padding:5px}
+.funnel{display:grid;gap:14px}
+.fr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:12px;align-items:center;font-size:15px}
+.fr .bar{height:28px;border-radius:8px;background:color-mix(in oklab,var(--ink) 8%,transparent);overflow:hidden}
+.fr .bar i{display:block;height:100%;border-radius:8px;background:var(--green);width:0;transition:width .8s cubic-bezier(.2,.75,.25,1)}
+.fr:last-child .bar i{background:var(--tomato)}
+.fr .v{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.kpi{background:var(--paper);border-radius:16px;padding:14px}
+.kpi b{display:block;font:600 clamp(22px,3vw,32px)/1 Geologica,sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--muted)}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+
+/* compare */
+.s4{background:var(--paper)}
+.scroll{overflow-x:auto;margin-top:28px}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:700}
+td:first-child{font-weight:700}
+td:last-child{color:var(--green);font-weight:700}
+.foot{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media(max-width:900px){
+ .route{grid-template-columns:minmax(0,1fr);gap:14px}
+ .route::before{left:27px;right:auto;top:20px;bottom:20px;width:2px;height:auto;background:repeating-linear-gradient(180deg,rgba(255,255,255,.55) 0 8px,transparent 8px 14px)}
+ .route::after{left:27px;right:auto;top:20px;bottom:20px;width:2px;height:auto;transform-origin:top;transform:scaleY(var(--p,0))}
+ .route li{flex-direction:row;text-align:left;align-items:flex-start;gap:14px}
+ .route li div{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+ .route .ic{flex:none}
+ .grid2,.rep{grid-template-columns:minmax(0,1fr)}
+ .nav{display:none}
+}
+@media(max-width:520px){
+ .coupon{margin-inline:14px}
+ .zones{grid-template-columns:minmax(0,1fr)}
+ .fr{grid-template-columns:minmax(0,1fr) 3.5em}
+ .fr .bar{grid-column:1/-1;grid-row:2}
+ .kpis{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+ .scroll{overflow:visible}
+ table{min-width:0}
+ thead{display:none}
+ table,tbody,tr,td{display:block}
+ tr{border-bottom:1px solid var(--line);padding:14px 0}
+ td{border:0;padding:4px 0}
+ td:first-child{font-size:17px}
+ td:nth-child(2)::before{content:"Сейчас: ";font-weight:700;color:var(--ink)}
+ td:nth-child(2){color:var(--muted)}
+ td:nth-child(3)::before{content:"В «Кругом»: ";font-weight:700}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div class="top">
+   <a class="logo" href="./" aria-label="Кругом, на главную">Круг<svg class="lo" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="#fff"/><circle cx="8" cy="8" r="2.6" fill="#d63a12"/></svg>м</a><span class="city">Луганск</span>
+   <nav class="nav"><a href="./">Главная</a><a href="video/krugom.mp4">Ролик</a><a href="#board">Пример</a><a href="#report">Отчёт</a></nav>
+  </div>
+  <h1>Партнёры для событий без лички и таблиц</h1>
+  <p class="lede">Организатор публикует запрос, предприниматели занимают слоты в зонах, а их подарки превращаются в купоны, которые гость погашает в заведении. Каждый партнёр видит, сколько людей к нему реально пришло.</p>
+  <ol class="route">
+   <li><span class="ic"><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="10" y="8" width="36" height="42" rx="5" fill="#fff" stroke="#121110" stroke-width="3"/><path d="M18 20h20M18 28h20M18 36h12" stroke="#121110" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="42" r="9" fill="#d63a12"/><path d="M42 37v10M37 42h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span><div><b>Запрос организатора</b><span>Аудитория, зоны, число слотов, что нужно от партнёра</span></div></li>
+   <li><span class="ic"><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="10" width="20" height="16" rx="4" fill="#121110"/><rect x="30" y="10" width="20" height="16" rx="4" fill="#121110"/><rect x="6" y="30" width="20" height="16" rx="4" fill="#d63a12"/><rect x="30" y="30" width="20" height="16" rx="4" fill="none" stroke="#121110" stroke-width="3" stroke-dasharray="4 3"/></svg></span><div><b>Партнёры занимают слоты</b><span>Заявка в один клик, организатор одобряет, контакты открываются</span></div></li>
+   <li><span class="ic"><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="22" width="40" height="26" rx="4" fill="#d63a12"/><rect x="6" y="16" width="44" height="10" rx="3" fill="#e8401f"/><path d="M28 16v32" stroke="#fff" stroke-width="4"/><path d="M28 16c-4-8-14-8-12-2 1 3 8 3 12 2zm0 0c4-8 14-8 12-2-1 3-8 3-12 2z" fill="none" stroke="#121110" stroke-width="3"/></svg></span><div><b>Подарки становятся купонами</b><span>Розыгрыш или подарок у стенда, купон сразу в телефоне гостя</span></div></li>
+   <li><span class="ic"><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="16" y="6" width="24" height="44" rx="5" fill="#fff" stroke="#121110" stroke-width="3"/><path d="M22 16h5v5h-5zM29 16h5v5h-5zM22 23h5v5h-5zM31 25h3v3h-3zM24 32h8v3h-8z" fill="#121110"/><circle cx="42" cy="40" r="10" fill="#121110"/><path d="M37 40l3.5 3.5L47 37" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Гость приходит к партнёру</b><span>Купон гасится по QR на кассе, так же как отметка лояльности</span></div></li>
+   <li><span class="ic"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 46h40" stroke="#121110" stroke-width="3" stroke-linecap="round"/><rect x="11" y="28" width="8" height="16" rx="2" fill="#121110"/><rect x="24" y="20" width="8" height="24" rx="2" fill="#121110"/><rect x="37" y="10" width="8" height="34" rx="2" fill="#d63a12"/></svg></span><div><b>Отчёт партнёру</b><span>Сколько купонов выдано, погашено и кто вернулся снова</span></div></li>
+  </ol>
+  <p class="loop"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M30 12a13 13 0 10 3 12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M24 11h7V4" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Отчёт становится аргументом для следующего партнёра, и следующее событие собирается быстрее.</p>
+ </div>
+</header>
+
+<section class="band s2" id="board">
+ <div class="wrap">
+  <h2>Пример: фестиваль по зонам</h2>
+  <p class="lede">Так организатор видит набор партнёров. Выберите зону и займите слот от имени своего бизнеса.</p>
+  <div class="grid2">
+   <article class="fest">
+    <div class="fest-head"><h3>Фестиваль молодых предпринимателей</h3><span class="chip">демо</span></div>
+    <div class="facts"><span><b>16 мая</b>, 13:00–18:00</span><span>Парк в центре</span><span>Вход <b>бесплатный</b></span></div>
+    <div class="zones" id="zones"></div>
+    <div class="ask"><b>Что нужно от партнёра</b>Стенд или активность в своей зоне и подарок для розыгрыша: сертификат, услуга или продукт. Подарок выдаётся купоном, который гость погашает у вас.</div>
+   </article>
+   <form class="join" id="join">
+    <h3>Стать партнёром</h3>
+    <div><label for="biz">Название бизнеса</label><input id="biz" value="Кофейня «Зерно»" autocomplete="off" required></div>
+    <div><label for="zone">Зона</label><select id="zone"></select></div>
+    <div><label for="gift">Подарок для гостей</label><input id="gift" value="Сертификат на 1 000 ₽, 3 шт." autocomplete="off" required></div>
+    <button class="btn btn-main" id="take" type="submit">Занять слот</button>
+    <p class="msg" id="msg" aria-live="polite">Организатор получит заявку и одобрит её в кабинете.</p>
+    <ul class="partners" id="plist"></ul>
+   </form>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="report">
+ <div class="wrap">
+  <h2>Что партнёр получает после события</h2>
+  <p class="lede">Раньше подарок уходил «в рекламу», и никто не знал, сработал ли он. Здесь каждый купон отслеживается до кассы.</p>
+  <div class="rep">
+   <div class="coupon" aria-label="Пример купона в телефоне гостя">
+    <small>Подарок с фестиваля · демо</small>
+    <div class="ct">Сертификат на 1 000 ₽</div>
+    <small>Кофейня «Зерно», до 15 июня</small>
+    <div class="cut"></div>
+    <div class="row">
+     <svg viewBox="0 0 21 21" aria-hidden="true" shape-rendering="crispEdges"><path fill="#121110" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/><path fill="#fff" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/><path fill="#121110" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM9 1h2v2H9zM8 4h2v2H8zM11 8h2v2h-2zM9 10h2v2H9zM14 9h2v2h-2zM17 11h3v2h-3zM10 14h2v3h-2zM13 15h3v2h-3zM15 18h4v2h-4zM8 18h2v2H8z"/></svg>
+     <span class="code">ZRN-7K2P</span>
+    </div>
+    <small>Покажите на кассе, сотрудник отсканирует QR.</small>
+   </div>
+   <div>
+    <div class="funnel" id="funnel"></div>
+    <div class="kpis">
+     <div class="kpi"><b id="k1">0%</b><span>купонов погашено</span></div>
+     <div class="kpi"><b id="k2">0</b><span>новых гостей в программе лояльности</span></div>
+     <div class="kpi"><b id="k3">0</b><span>вернулись второй раз</span></div>
+    </div>
+    <div class="ctrl">
+     <button class="btn btn-main" id="week" type="button">Прошла неделя</button>
+     <button class="btn btn-ghost" id="again" type="button">С начала</button>
+    </div>
+    <p class="msg" id="rmsg" aria-live="polite">Цифры примерные, для демонстрации.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band s4">
+ <div class="wrap">
+  <h2>Как сейчас и как на платформе</h2>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>Задача</th><th>Сейчас</th><th>В «Кругом»</th></tr></thead>
+    <tbody>
+     <tr><td>Найти партнёров</td><td>Пост в канале, «пишите в личку», десятки переписок</td><td>Запрос с зонами и слотами, заявки в одном списке</td></tr>
+     <tr><td>Понять, сколько мест осталось</td><td>Вручную: «Авто 90%, Бьюти 30%»</td><td>Заполненность зон видна всем в реальном времени</td></tr>
+     <tr><td>Регистрация гостей</td><td>Внешняя форма, много людей теряется по пути</td><td>Вход через Telegram, билет в один тап</td></tr>
+     <tr><td>Подарки партнёров</td><td>Бумажные сертификаты, результат неизвестен</td><td>Купоны с QR, погашение видно партнёру</td></tr>
+     <tr><td>Обратная связь</td><td>Просьба написать в комментариях</td><td>Короткий опрос всем, кто прошёл по билету</td></tr>
+     <tr><td>Фото с события</td><td>Шесть ссылок на разные диски</td><td>Альбом на странице события с подписью фотографа</td></tr>
+     <tr><td>Отчёт и портфолио</td><td>Собирается вручную</td><td>Готовый отчёт по каждому партнёру и событию</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+ <div class="wrap foot"><span>«Кругом», концепт городской платформы для Луганска</span><span>Демонстрационные данные. Названия заведений и событий вымышлены.</span></div>
+</footer>
+
+<script>
+{
+const ZONES = [
+ { k:'auto',  n:'Авто',     total:10, taken:9, icon:'<rect x="3" y="14" width="28" height="10" rx="4" fill="#121110"/><path d="M8 14l4-6h10l4 6" fill="#121110"/><circle cx="10" cy="25" r="3.5" fill="#d63a12"/><circle cx="24" cy="25" r="3.5" fill="#d63a12"/>' },
+ { k:'sport', n:'Спорт',    total:7,  taken:5, icon:'<rect x="4" y="14" width="4" height="8" rx="1.5" fill="#121110"/><rect x="26" y="14" width="4" height="8" rx="1.5" fill="#121110"/><rect x="8" y="11" width="4" height="14" rx="1.5" fill="#d63a12"/><rect x="22" y="11" width="4" height="14" rx="1.5" fill="#d63a12"/><rect x="12" y="16.5" width="10" height="3" fill="#121110"/>' },
+ { k:'beauty',n:'Бьюти',    total:6,  taken:2, icon:'<rect x="13" y="4" width="8" height="10" rx="2" fill="#d63a12"/><rect x="11" y="13" width="12" height="17" rx="3" fill="#121110"/>' },
+ { k:'art',   n:'Креатив',  total:8,  taken:2, icon:'<circle cx="17" cy="17" r="13" fill="#121110"/><circle cx="11" cy="13" r="2.5" fill="#d63a12"/><circle cx="18" cy="10" r="2.5" fill="#ffe3da"/><circle cx="24" cy="15" r="2.5" fill="#fff"/><circle cx="21" cy="23" r="3.5" fill="#ffe3da"/>' }
+];
+const START = ZONES.map(z => z.taken);
+const PARTNERS = [['Детейлинг «Глянец»','Авто'],['Фитнес «Пульс»','Спорт'],['Студия «Лаванда»','Бьюти'],['Ателье «Лён»','Креатив']];
+let mine = [], sel = 'beauty';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function drawZones(){
+ $('zones').innerHTML = ZONES.map(z => {
+  const own = mine.filter(m => m.z === z.k).length, base = z.taken - own;
+  const pct = Math.round(z.taken / z.total * 100), free = z.total - z.taken;
+  const cells = Array.from({length:z.total}, (_,i) => `<i class="${i < base ? 'on' : i < z.taken ? 'new' : ''}"></i>`).join('');
+  return `<button type="button" class="zone" data-k="${z.k}" aria-pressed="${z.k===sel}">
+   <span class="zt"><svg viewBox="0 0 34 34" aria-hidden="true">${z.icon}</svg><span class="zn">${z.n}</span><span class="zp">${pct}%</span></span>
+   <span class="slots">${cells}</span><small>${free ? 'Свободно слотов: ' + free : 'Зона заполнена'}</small></button>`;
+ }).join('');
+ $('zones').querySelectorAll('.zone').forEach(b => b.onclick = () => { sel = b.dataset.k; $('zone').value = sel; drawZones(); });
+ $('zone').innerHTML = ZONES.map(z => `<option value="${z.k}"${z.k===sel?' selected':''}${z.taken>=z.total?' disabled':''}>${z.n} · свободно ${z.total - z.taken}</option>`).join('');
+ $('plist').innerHTML = mine.map(m => `<li class="new"><span>${esc(m.b)}</span><span>${esc(ZONES.find(z=>z.k===m.z).n)} · на одобрении</span></li>`).join('')
+  + PARTNERS.map(p => `<li><span>${p[0]}</span><span>${p[1]} · одобрен</span></li>`).join('');
+}
+$('zone').onchange = e => { sel = e.target.value; drawZones(); };
+$('join').addEventListener('submit', e => {
+ e.preventDefault();
+ const z = ZONES.find(z => z.k === $('zone').value), b = $('biz').value.trim(), g = $('gift').value.trim();
+ const m = $('msg');
+ if (!b || !g) { m.className = 'msg warn'; m.textContent = 'Укажите название бизнеса и подарок.'; return; }
+ if (z.taken >= z.total) { m.className = 'msg warn'; m.textContent = 'В зоне «' + z.n + '» мест нет. Выберите другую.'; return; }
+ z.taken++; mine.push({ z:z.k, b }); sel = z.k;
+ m.className = 'msg ok'; m.textContent = 'Заявка отправлена: «' + b + '», зона «' + z.n + '». Подарок: ' + g + '.';
+ drawZones();
+});
+
+const STEPS = [['Подошли к стенду',150],['Получили купон',64],['Пришли в заведение',23],['Вернулись второй раз',9]];
+function drawFunnel(stage){
+ const show = stage ? STEPS : STEPS.map((s,i) => [s[0], i < 2 ? s[1] : 0]);
+ $('funnel').innerHTML = show.map(s => `<div class="fr"><span>${s[0]}</span><span class="bar"><i data-w="${s[1]/STEPS[0][1]*100}"></i></span><span class="v">${s[1]}</span></div>`).join('');
+ requestAnimationFrame(() => requestAnimationFrame(() => $('funnel').querySelectorAll('.bar i').forEach(i => i.style.width = i.dataset.w + '%')));
+ $('k1').textContent = stage ? Math.round(23/64*100) + '%' : '0%';
+ $('k2').textContent = stage ? '19' : '0';
+ $('k3').textContent = stage ? '9' : '0';
+ $('week').disabled = !!stage;
+ $('rmsg').textContent = stage ? 'Партнёр видит, что 23 гостя пришли по купону, 19 из них подключились к программе лояльности. Цифры примерные.' : 'Вечер после фестиваля: купоны выданы, в заведения ещё никто не пришёл. Цифры примерные.';
+}
+$('week').onclick = () => drawFunnel(1);
+$('again').onclick = () => drawFunnel(0);
+drawZones(); drawFunnel(0);
+}
+</script>
+<script src="libs/gsap.min.js"></script>
+<script src="libs/ScrollTrigger.min.js"></script>
+<script>
+{
+if (window.gsap && window.ScrollTrigger) {
+ gsap.registerPlugin(ScrollTrigger);
+ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+  /* hero holds: scroll fills the route line and lights the steps one by one; everything is readable from the start */
+  const route = document.querySelector('.route'), steps = [...route.children];
+  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: '+=600', pin: true, scrub: .3,
+   onUpdate: self => { const p = self.progress; route.style.setProperty('--p', p);
+    steps.forEach((li, i) => li.classList.toggle('lit', p >= i / (steps.length - 1) - .02)); } });
+  steps[0].classList.add('lit');
+  gsap.from('.zone', { y: 50, opacity: 0, stagger: .08, duration: .7, ease: 'power3.out', scrollTrigger: { trigger: '.zones', start: 'top 80%' } });
+  gsap.from('.coupon', { rotate: -8, y: 80, opacity: 0, duration: .9, ease: 'back.out(1.4)', scrollTrigger: { trigger: '.coupon', start: 'top 85%' } });
+  gsap.from('tbody tr', { x: -40, opacity: 0, stagger: .07, duration: .5, ease: 'power2.out', scrollTrigger: { trigger: 'table', start: 'top 80%' } });
+ });
+}
+}
+</script>
+</body>
+</html>
